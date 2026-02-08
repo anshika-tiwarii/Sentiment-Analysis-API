@@ -94,6 +94,21 @@ MIT License
 
 Your Name - [GitHub](https://github.com/anshika-tiwarii)
 
+## 🌐 Deployment
+
+Note: Due to the large size of PyTorch and Transformers libraries, this project requires paid hosting or local deployment. 
+
+To run locally:
+- Follow installation instructions above
+- The API runs on http://localhost:8000
+- Suitable for demonstration and development purposes
+
+For production deployment, consider:
+- AWS EC2 or Lambda
+- Google Cloud Run
+- Heroku (with paid dyno)
+
+  
 ## 🙏 Acknowledgments
 
 - Hugging Face for the pre-trained models
