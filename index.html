@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Sentiment Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 700px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        #result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 15px;
+            background: #f8f9fa;
+        }
+        
+        .result-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+        
+        .sentiment-display {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .positive {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+        }
+        
+        .negative {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+        }
+        
+        .confidence-section {
+            margin-top: 20px;
+        }
+        
+        .confidence-label {
+            text-align: center;
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .confidence-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .confidence-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            transition: width 0.8s ease;
+        }
+        
+        .confidence-percentage {
+            text-align: center;
+            margin-top: 8px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .examples {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+        }
+        
+        .examples-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        .example {
+            padding: 8px;
+            margin: 5px 0;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .example:hover {
+            background: #e8e8e8;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>😊 AI Sentiment Analyzer 😢</h1>
+        <p class="subtitle">Analyze emotions in text using artificial intelligence</p>
+        
+        <div class="input-group">
+            <label for="textInput">Enter your text:</label>
+            <textarea 
+                id="textInput" 
+                placeholder="Type or paste any text here...
+
+Examples:
+- I absolutely love this new feature!
+- This is the worst experience I've ever had.
+- The presentation was informative and well-structured.
+- I'm feeling pretty neutral about this decision."></textarea>
+        </div>
+        
+        <button onclick="analyzeSentiment()" id="analyzeBtn">
+            🔍 Analyze Sentiment
+        </button>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p class="loading-text">Analyzing your text...</p>
+        </div>
+        
+        <div id="result">
+            <div class="result-title">📊 Analysis Results</div>
+            <div id="sentimentDisplay"></div>
+            <div class="confidence-section">
+                <div class="confidence-label">Confidence Level:</div>
+                <div class="confidence-bar-container">
+                    <div class="confidence-bar" id="confidenceBar"></div>
+                </div>
+                <div class="confidence-percentage" id="confidenceText"></div>
+            </div>
+        </div>
+        
+        <div class="examples">
+            <div class="examples-title">💡 Try these examples:</div>
+            <div class="example" onclick="tryExample('I absolutely love this product! Best purchase ever!')">
+                ✨ Positive: "I absolutely love this product! Best purchase ever!"
+            </div>
+            <div class="example" onclick="tryExample('This service is terrible and completely disappointing.')">
+                💔 Negative: "This service is terrible and completely disappointing."
+            </div>
+            <div class="example" onclick="tryExample('The weather today is quite pleasant and sunny.')">
+                🌤️ Neutral: "The weather today is quite pleasant and sunny."
+            </div>
+        </div>
+        
+        <div class="footer">
+            Built with FastAPI + Transformers | Powered by AI 🤖
+        </div>
+    </div>
+
+    <script>
+        async function analyzeSentiment() {
+            const text = document.getElementById('textInput').value.trim();
+            const button = document.getElementById('analyzeBtn');
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Validation
+            if (!text) {
+                alert('⚠️ Please enter some text to analyze!');
+                return;
+            }
+            
+            if (text.length < 3) {
+                alert('⚠️ Please enter at least 3 characters!');
+                return;
+            }
+            
+            // Show loading state
+            button.disabled = true;
+            button.textContent = '⏳ Analyzing...';
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            try {
+                // Call the API
+                const response = await fetch('http://127.0.0.1:8000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Prepare display data
+                const sentimentValue = data.sentiment; // This will be "POSITIVE" or "NEGATIVE"
+                const sentimentClass = sentimentValue === 'POSITIVE' ? 'positive' : 'negative';
+                const emoji = sentimentValue === 'POSITIVE' ? '😊' : '😢';
+                const confidencePercent = (data.confidence * 100).toFixed(1);
+                
+                // Display sentiment
+                document.getElementById('sentimentDisplay').innerHTML = `
+                    <div class="sentiment-display ${sentimentClass}">
+                        ${emoji} ${sentimentValue}
+                    </div>
+                `;
+                
+                // Animate confidence bar
+                document.getElementById('confidenceBar').style.width = '0%';
+                setTimeout(() => {
+                    document.getElementById('confidenceBar').style.width = confidencePercent + '%';
+                }, 100);
+                
+                document.getElementById('confidenceText').textContent = confidencePercent + '%';
+                
+                // Show result
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                alert('❌ Error: Could not analyze text. Make sure the API is running at http://localhost:8000');
+                console.error('Error details:', error);
+            } finally {
+                // Reset button
+                button.disabled = false;
+                button.textContent = '🔍 Analyze Sentiment';
+            }
+        }
+        
+        function tryExample(text) {
+            document.getElementById('textInput').value = text;
+            analyzeSentiment();
+        }
+        
+        // Allow Enter to submit (Shift+Enter for new line)
+        document.getElementById('textInput').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                analyzeSentiment();
+            }
+        });
+    </script>
+</body>
+</html>
